@@ -1,0 +1,1 @@
+outer[<?= $render("partials/item.php", ["n" => $n]) ?>]

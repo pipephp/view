@@ -1,7 +1,7 @@
 <h1 align=center>🔥 Pipe View is Simple</h1>
 
 <p align=center>
-  <samp>Simple, purephp blazinglyfast Template rendering engine (?)</samp>
+  <samp>Simple, pure PHP template rendering</samp>
 </p>
 
 <p align="center">
@@ -17,6 +17,55 @@
 ```bash
 composer require pipe/view
 ```
+
+Requires PHP 8.2 or newer. No runtime dependencies.
+
+## Usage
+
+PHP is the template language. `Pipe\view()` returns a render function for one views directory:
+
+```php
+use function Pipe\view;
+
+$render = view(__DIR__ . '/views');
+
+echo $render('layouts/main.php', [
+    'title' => 'About',
+    'content' => $render('about-content.php', ['message' => 'Welcome']),
+]);
+```
+
+`views/layouts/main.php`:
+
+```php
+<!DOCTYPE html>
+<title><?= htmlspecialchars($title) ?></title>
+<main><?= $content ?></main>
+<footer><?= $render('partials/footer.php') ?></footer>
+```
+
+## API
+
+| Function | Description |
+|---|---|
+| `Pipe\view(string $views_path = './'): callable` | Returns `fn(string $path, array $vars = []): string`. |
+| `$render(string $path, array $vars = []): string` | Renders `$views_path/$path` and returns its output. Throws `Pipe\ViewNotFoundException`, a `RuntimeException`, when the template or the views directory doesn't exist. |
+
+Inside a template, each key of `$vars` is a local variable, and `$render` is available for partials and layouts. Templates see **only** those variables.
+
+## Rules
+
+- **Path safety.** Template paths are resolved with `realpath()` and must stay inside the views directory. Paths that use `..` to leave it, paths that contain a NUL byte, symlinks that point outside it, and directories are all rejected as "not found". A leading `/` is treated as relative to the views directory. A `..` that stays inside the directory still works. Even so, never build template paths from user input.
+- **No escaping.** Output is not escaped automatically. Escape every dynamic value yourself, for example with `htmlspecialchars($value)`.
+- **Output buffers.** If a template throws, the exception propagates and every output buffer the render opened is closed. A template that leaves its own buffer open still has its output collected.
+
+## Testing
+
+```bash
+composer install
+composer test
+```
+
 
 ## Philosophy
 
