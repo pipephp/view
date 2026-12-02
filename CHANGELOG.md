@@ -2,7 +2,7 @@
 
 All notable changes to `pipe/view`.
 
-## Unreleased (planned 1.1.0)
+## v1.1.0 — 2026-12-02
 
 ### Security
 - Template paths are confined to the views directory (`realpath` check): `..` traversal, symlink escapes, NUL bytes and directories are rejected.
