@@ -47,6 +47,57 @@ function view(string $views_path = "./"): callable
 }
 
 /**
+ * Set the views directory for render(), once, in your setup code:
+ *
+ *     Pipe\views(__DIR__ . '/templates');
+ *
+ * Calling it again switches the directory.
+ *
+ * @throws ViewNotFoundException when the directory does not exist
+ */
+function views(string $views_path): void
+{
+    if (!is_dir($views_path)) {
+        throw new ViewNotFoundException("The views directory $views_path does not exist.");
+    }
+
+    default_view(view($views_path));
+}
+
+/**
+ * Render a template from the directory set with views(), anywhere: pages, commands, templates.
+ *
+ *     <?= Pipe\render('header.php', ['title' => 'Home']) ?>
+ *
+ * @throws \LogicException when views() was not called
+ * @throws ViewNotFoundException when the template does not exist
+ */
+function render(string $path, array $vars = []): string
+{
+    $render = default_view() ?? throw new \LogicException('Call Pipe\views($dir) before Pipe\render().');
+
+    return $render($path, $vars);
+}
+
+/** Escape a value for HTML text and attribute values. Nothing is escaped for you. */
+function e(string|int|float|bool|null|\Stringable $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * The renderer set by views().
+ *
+ * @internal
+ */
+function default_view(?callable $set = null): ?callable
+{
+    static $render = null;
+
+    return $render = $set ?? $render;
+}
+
+/**
  * Canonical path of a template inside $root, or an exception.
  *
  * @internal

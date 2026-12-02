@@ -2,6 +2,12 @@
 
 All notable changes to `pipe/view`.
 
+## v1.2.0 — 2026-12-02
+
+### Added
+- `Pipe\views($dir)` sets one views directory for the app; `Pipe\render($path, $vars)` renders from it anywhere, with the same path rules as `view()`.
+- `Pipe\e($value)` escapes a value for HTML (`ENT_QUOTES | ENT_SUBSTITUTE`, UTF-8).
+
 ## v1.1.0 — 2026-12-02
 
 ### Security
